@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra Premium Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --gold: #ffd700;
+            --neon-blue: #00eeff;
+            --neon-pink: #ff00ff;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        [data-theme="light"] {
+            --primary: #f0f2f5;
+            --secondary: #ffffff;
+            --accent: #e4e6eb;
+            --text-light: #333333;
+            --text-dark: #000000;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Montserrat', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Design */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink), var(--gold));
+            z-index: -1;
+            border-radius: 22px;
+            opacity: 0.3;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--gold), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--accent);
+            border-radius: 34px;
+            transition: .4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "🌙";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            border-radius: 50%;
+            transition: .4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        input:checked + .slider:before {
+            content: "☀️";
+            transform: translateX(30px);
+        }
+
+        /* Calculator Styles */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 2.5rem;
+            font-weight: 300;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .history {
+            font-size: 1rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .scientific-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-operator {
+            background: linear-gradient(45deg, var(--accent), var(--neon-blue));
+            color: white;
+        }
+
+        .btn-equals {
+            background: linear-gradient(45deg, var(--gold), #ff6b6b);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-scientific {
+            background: rgba(255, 215, 0, 0.2);
+            font-size: 1rem;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tool-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .tool-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Mode Switcher */
+        .mode-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+        }
+
+        /* Hidden Sections */
+        .hidden {
+            display: none;
+        }
+
+        /* Animation */
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); }
+            50% { box-shadow: 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue); }
+        }
+
+        .glowing {
+            animation: glow 2s infinite;
+        }
+
+        /* Pro Tools Section */
+        .pro-tools {
+            margin-top: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--gold), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">UltraCalc Pro</div>
+            <label class="theme-switch">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="mode-switcher">
+            <button class="mode-btn active" onclick="switchMode('basic')">Basic</button>
+            <button class="mode-btn" onclick="switchMode('scientific')">Scientific</button>
+            <button class="mode-btn" onclick="switchMode('converter')">Converter</button>
+            <button class="mode-btn" onclick="switchMode('tools')">Pro Tools</button>
+        </div>
+
+        <!-- Basic Calculator -->
+        <div id="basic-calc" class="calculator-container">
+            <div class="glass-card">
+                <div class="display">
+                    <div class="history" id="history"></div>
+                    <div id="display">0</div>
+                </div>
+                
+                <div class="scientific-buttons" id="scientific-buttons">
+                    <button class="btn btn-scientific" onclick="addToDisplay('sin(')">sin</button>
+                    <button class="btn btn-scientific" onclick="addToDisplay('cos(')">cos</button>
+                    <button class="btn btn-scientific" onclick="addToDisplay('tan(')">tan</button>
+                    <button class="btn btn-scientific" onclick="addToDisplay('√(')">√</button>
+                    <button class="btn btn-scientific" onclick="addToDisplay('^')">x^y</button>
+                </div>
+
+                <div class="buttons-grid">
+                    <button class="btn" onclick="clearDisplay()">C</button>
+                    <button class="btn" onclick="backspace()">⌫</button>
+                    <button class="btn" onclick="addToDisplay('%')">%</button>
+                    <button class="btn btn-operator" onclick="addToDisplay('/')">/</button>
+                    
+                    <button class="btn" onclick="addToDisplay('7')">7</button>
+                    <button class="btn" onclick="addToDisplay('8')">8</button>
+                    <button class="btn" onclick="addToDisplay('9')">9</button>
+                    <button class="btn btn-operator" onclick="addToDisplay('*')">×</button>
+                    
+                    <button class="btn" onclick="addToDisplay('4')">4</button>
+                    <button class="btn" onclick="addToDisplay('5')">5</button>
+                    <button class="btn" onclick="addToDisplay('6')">6</button>
+                    <button class="btn btn-operator" onclick="addToDisplay('-')">-</button>
+                    
+                    <button class="btn" onclick="addToDisplay('1')">1</button>
+                    <button class="btn" onclick="addToDisplay('2')">2</button>
+                    <button class="btn" onclick="addToDisplay('3')">3</button>
+                    <button class="btn btn-operator" onclick="addToDisplay('+')">+</button>
+                    
+                    <button class="btn" onclick="addToDisplay('0')">0</button>
+                    <button class="btn" onclick="addToDisplay('.')">.</button>
+                    <button class="btn" onclick="addToDisplay('(')">(</button>
+                    <button class="btn" onclick="addToDisplay(')')">)</button>
+                    <button class="btn btn-equals" onclick="calculate()">=</button>
+                </div>
+
+                <!-- Memory Buttons -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-scientific" onclick="memoryAdd()">M+</button>
+                    <button class="btn btn-scientific" onclick="memorySubtract()">M-</button>
+                    <button class="btn btn-scientific" onclick="memoryRecall()">MR</button>
+                    <button class="btn btn-scientific" onclick="memoryClear()">MC</button>
+                </div>
+            </div>
+
+            <!-- History Panel -->
+            <div class="glass-card">
+                <h3 class="section-title">Calculation History</h3>
+                <div id="calculation-history" style="max-height: 400px; overflow-y: auto;">
+                    <!-- History will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Converter Section -->
+        <div id="converter-section" class="calculator-container hidden">
+            <div class="glass-card">
+                <h3 class="section-title">Unit Converter</h3>
+                <div style="display: grid; gap: 15px;">
+                    <select id="converter-type" class="btn" onchange="updateConverter()">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight</option>
+                        <option value="temperature">Temperature</option>
+                        <option value="currency">Currency</option>
+                    </select>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="number" id="from-value" class="btn" placeholder="From value" oninput="convertUnits()">
+                        <select id="from-unit" class="btn" onchange="convertUnits()"></select>
+                    </div>
+                    
+                    <div style="text-align: center; font-size: 1.5rem;">↓</div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="number" id="to-value" class="btn" placeholder="To value" readonly>
+                        <select id="to-unit" class="btn" onchange="convertUnits()"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pro Tools Dashboard -->
+        <div id="tools-section" class="hidden">
+            <h3 class="section-title">Premium Tools</h3>
+            <div class="dashboard-grid">
+                <div class="tool-card" onclick="openTool('bmi')">
+                    <div class="tool-icon">⚖️</div>
+                    <div class="tool-name">BMI Calculator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Calculate Body Mass Index</div>
+                </div>
+                
+                <div class="tool-card" onclick="openTool('age')">
+                    <div class="tool-icon">🎂</div>
+                    <div class="tool-name">Age Calculator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Calculate exact age</div>
+                </div>
+                
+                <div class="tool-card" onclick="openTool('gst')">
+                    <div class="tool-icon">💰</div>
+                    <div class="tool-name">GST Calculator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Goods & Services Tax</div>
+                </div>
+                
+                <div class="tool-card" onclick="openTool('emi')">
+                    <div class="tool-icon">🏠</div>
+                    <div class="tool-name">EMI Calculator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Loan EMI Calculation</div>
+                </div>
+                
+                <div class="tool-card" onclick="openTool('qr')">
+                    <div class="tool-icon">📱</div>
+                    <div class="tool-name">QR Generator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Generate QR Codes</div>
+                </div>
+                
+                <div class="tool-card" onclick="startVoiceCalc()">
+                    <div class="tool-icon">🎤</div>
+                    <div class="tool-name">Voice Calculator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Speak to calculate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Management
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('change', function() {
+            document.body.setAttribute('data-theme', this.checked ? 'light' : 'dark');
+        });
+
+        // Calculator State
+        let display = document.getElementById('display');
+        let historyDisplay = document.getElementById('history');
+        let memory = 0;
+        let calculationHistory = [];
+
+        // Display Functions
+        function addToDisplay(value) {
+            if (display.innerText === '0' || display.innerText === 'Error') {
+                display.innerText = value;
+            } else {
+                display.innerText += value;
+            }
+        }
+
+        function clearDisplay() {
+            display.innerText = '0';
+            historyDisplay.innerText = '';
+        }
+
+        function backspace() {
+            if (display.innerText.length > 1) {
+                display.innerText = display.innerText.slice(0, -1);
+            } else {
+                display.innerText = '0';
+            }
+        }
+
+        // Calculation Function
+        function calculate() {
+            try {
+                let expression = display.innerText;
+                // Replace display symbols with JavaScript operators
+                expression = expression.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Handle scientific functions
+                expression = expression.replace(/sin\(/g, 'Math.sin(');
+                expression = expression.replace(/cos\(/g, 'Math.cos(');
+                expression = expression.replace(/tan\(/g, 'Math.tan(');
+                expression = expression.replace(/√\(/g, 'Math.sqrt(');
+                expression = expression.replace(/\^/g, '**');
+                expression = expression.replace(/π/g, 'Math.PI');
+                expression = expression.replace(/e/g, 'Math.E');
+                expression = expression.replace(/log\(/g, 'Math.log10(');
+                expression = expression.replace(/ln\(/g, 'Math.log(');
+                
+                let result = eval(expression);
+                
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error('Invalid calculation');
+                }
+                
+                // Add to history
+                addToHistory(expression, result);
+                
+                display.innerText = result.toString();
+                historyDisplay.innerText = expression + ' =';
+                
+            } catch (error) {
+                display.innerText = 'Error';
+                historyDisplay.innerText = '';
+            }
+        }
+
+        // Memory Functions
+        function memoryAdd() {
+            memory += parseFloat(display.innerText) || 0;
+        }
+
+        function memorySubtract() {
+            memory -= parseFloat(display.innerText) || 0;
+        }
+
+        function memoryRecall() {
+            display.innerText = memory.toString();
+        }
+
+        function memoryClear() {
+            memory = 0;
+        }
+
+        // History Management
+        function addToHistory(expression, result) {
+            const historyItem = {
+                expression,
+                result,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            calculationHistory.unshift(historyItem);
+            if (calculationHistory.length > 10) {
+                calculationHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('calculation-history');
+            historyContainer.innerHTML = calculationHistory.map(item => `
+                <div style="padding: 10px; border-bottom: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.9rem; opacity: 0.7;">${item.timestamp}</div>
+                    <div>${item.expression} = <strong>${item.result}</strong></div>
+                </div>
+            `).join('');
+        }
+
+        // Mode Switching
+        function switchMode(mode) {
+            // Update active button
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide sections
+            document.getElementById('basic-calc').classList.add('hidden');
+            document.getElementById('converter-section').classList.add('hidden');
+            document.getElementById('tools-section').classList.add('hidden');
+            
+            if (mode === 'basic') {
+                document.getElementById('basic-calc').classList.remove('hidden');
+            } else if (mode === 'converter') {
+                document.getElementById('converter-section').classList.remove('hidden');
+                updateConverter();
+            } else if (mode === 'tools') {
+                document.getElementById('tools-section').classList.remove('hidden');
+            }
+        }
+
+        // Unit Converter
+        const units = {
+            length: ['Meters', 'Kilometers', 'Miles', 'Feet', 'Inches'],
+            weight: ['Kilograms', 'Grams', 'Pounds', 'Ounces'],
+            temperature: ['Celsius', 'Fahrenheit', 'Kelvin']
+        };
+
+        function updateConverter() {
+            const type = document.getElementById('converter-type').value;
+            const fromUnit = document.getElementById('from-unit');
+            const toUnit = document.getElementById('to-unit');
+            
+            fromUnit.innerHTML = '';
+            toUnit.innerHTML = '';
+            
+            if (type === 'currency') {
+                fromUnit.innerHTML = '<option>USD</option><option>EUR</option><option>INR</option><option>GBP</option>';
+                toUnit.innerHTML = '<option>INR</option><option>USD</option><option>EUR</option><option>GBP</option>';
+            } else {
+                units[type].forEach(unit => {
+                    fromUnit.innerHTML += `<option>${unit}</option>`;
+                    toUnit.innerHTML += `<option>${unit}</option>`;
+                });
+            }
+            
+            convertUnits();
+        }
+
+        function convertUnits() {
+            const type = document.getElementById('converter-type').value;
+            const fromValue = parseFloat(document.getElementById('from-value').value) || 0;
+            const fromUnit = document.getElementById('from-unit').value;
+            const toUnit = document.getElementById('to-unit').value;
+            
+            let result = fromValue;
+            
+            if (type === 'length') {
+                // Conversion factors to meters
+                const factors = {
+                    'Meters': 1,
+                    'Kilometers': 1000,
+                    'Miles': 1609.34,
+                    'Feet': 0.3048,
+                    'Inches': 0.0254
+                };
+                result = fromValue * factors[fromUnit] / factors[toUnit];
+            } else if (type === 'weight') {
+                // Conversion factors to kilograms
+                const factors = {
+                    'Kilograms': 1,
+                    'Grams': 0.001,
+                    'Pounds': 0.453592,
+                    'Ounces': 0.0283495
+                };
+                result = fromValue * factors[fromUnit] / factors[toUnit];
+            } else if (type === 'temperature') {
+                // Temperature conversions
+                if (fromUnit === 'Celsius' && toUnit === 'Fahrenheit') {
+                    result = (fromValue * 9/5) + 32;
+                } else if (fromUnit === 'Fahrenheit' && toUnit === 'Celsius') {
+                    result = (fromValue - 32) * 5/9;
+                } else if (fromUnit === 'Celsius' && toUnit === 'Kelvin') {
+                    result = fromValue + 273.15;
+                } else if (fromUnit === 'Kelvin' && toUnit === 'Celsius') {
+                    result = fromValue - 273.15;
+                } else if (fromUnit === 'Fahrenheit' && toUnit === 'Kelvin') {
+                    result = (fromValue - 32) * 5/9 + 273.15;
+                } else if (fromUnit === 'Kelvin' && toUnit === 'Fahrenheit') {
+                    result = (fromValue - 273.15) * 9/5 + 32;
+                } else {
+                    result = fromValue;
+                }
+            } else if (type === 'currency') {
+                // Simple currency conversion (static rates)
+                const rates = {
+                    'USD': { 'INR': 83.5, 'EUR': 0.92, 'GBP': 0.79, 'USD': 1 },
+                    'EUR': { 'INR': 90.2, 'USD': 1.09, 'GBP': 0.86, 'EUR': 1 },
+                    'INR': { 'USD': 0.012, 'EUR': 0.011, 'GBP': 0.0095, 'INR': 1 },
+                    'GBP': { 'INR': 105.3, 'USD': 1.27, 'EUR': 1.16, 'GBP': 1 }
+                };
+                result = fromValue * rates[fromUnit][toUnit];
+            }
+            
+            document.getElementById('to-value').value = result.toFixed(4);
+        }
+
+        // Tool Functions
+        function openTool(tool) {
+            alert(`${tool.toUpperCase()} Calculator will open in premium version!`);
+            // Implementation for each tool would go here
+        }
+
+        // Voice Calculator
+        function startVoiceCalc() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                recognition.start();
+                
+                recognition.onresult = function(event) {
+                    const speechResult = event.results[0][0].transcript;
+                    processVoiceCommand(speechResult);
+                };
+                
+                recognition.onerror = function(event) {
+                    alert('Error occurred in recognition: ' + event.error);
+                };
+            } else {
+                alert('Speech recognition not supported in this browser.');
+            }
+        }
+
+        function processVoiceCommand(command) {
+            // Simple voice command processing
+            const processedCommand = command.toLowerCase()
+                .replace('plus', '+')
+                .replace('minus', '-')
+                .replace('times', '*')
+                .replace('multiplied by', '*')
+                .replace('divided by', '/')
+                .replace('what is', '')
+                .replace(/[^\d+\-*/().]/g, '');
+            
+            display.innerText = processedCommand;
+            calculate();
+        }
+
+        // Keyboard Support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (/[0-9]/.test(key)) {
+                addToDisplay(key);
+            } else if (key === '+') {
+                addToDisplay('+');
+            } else if (key === '-') {
+                addToDisplay('-');
+            } else if (key === '*') {
+                addToDisplay('*');
+            } else if (key === '/') {
+                event.preventDefault();
+                addToDisplay('/');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === '.') {
+                addToDisplay('.');
+            }
+        });
+
+        // Initialize converter
+        updateConverter();
+    </script>
+</body>
+</html>
